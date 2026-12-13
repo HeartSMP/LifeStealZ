@@ -70,6 +70,12 @@ public final class PlayerDeathListener implements Listener {
         boolean looseHeartsToPlayer = plugin.getConfig().getBoolean("looseHeartsToPlayer") || plugin.getConfig().getInt("heartsPerNaturalDeath") <= 0;
 
         // Natural death or death by player
+        // HeartSMP: natural deaths only cost a heart with this chance (percent, 0-100)
+        if (!isDeathByPlayer && looseHeartsToNature) {
+            double chance = plugin.getConfig().getDouble("naturalDeathLossChance", 100.0);
+            if (chance < 100.0 && java.util.concurrent.ThreadLocalRandom.current().nextDouble(100.0) >= chance) return;
+        }
+
         if ((!isDeathByPlayer && looseHeartsToNature) || (isDeathByPlayer && looseHeartsToPlayer)) {
             handleHeartLoss(event, player, killer, playerData, isDeathByPlayer);
         }

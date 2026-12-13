@@ -52,6 +52,8 @@ reviveHearts: 1
 heartsPerKill: 1
 # The amount of hearts a player should lose when dying naturally
 heartsPerNaturalDeath: 1
+# Chance in percent (0-100) that a natural death actually costs hearts (HeartSMP)
+naturalDeathLossChance: 100
 # The minimal amount of hearts. If a player gets to this amount of hearts, they will be eliminated.
 # PLEASE ONLY CHANGE IF YOU KNOW WHAT YOU ARE DOING!
 minHearts: 0
