@@ -250,7 +250,9 @@ public final class PlayerDeathListener implements Listener {
 
             // Handle heart drops
             if (naturalEvent.isShouldDropHearts()) {
-                dropHeartsNaturally(player.getLocation(), (int) (naturalEvent.getHeartsToLose() / 2), CustomItemManager.createNaturalDeathHeart());
+                // HeartSMP: natural death hearts can only be picked up by the player who died (no transfers)
+                java.util.UUID owner = plugin.getConfig().getBoolean("naturalDeathDropOwnerOnly", false) ? player.getUniqueId() : null;
+                dropHeartsNaturally(player.getLocation(), (int) (naturalEvent.getHeartsToLose() / 2), CustomItemManager.createNaturalDeathHeart(), owner);
             }
 
             // Update death message if changed
@@ -405,6 +407,10 @@ public final class PlayerDeathListener implements Listener {
     }
 
     private void dropHeartsNaturally(Location location, int amount, ItemStack itemStack) {
+        dropHeartsNaturally(location, amount, itemStack, null);
+    }
+
+    private void dropHeartsNaturally(Location location, int amount, ItemStack itemStack, java.util.UUID owner) {
         PersistentDataContainer container = itemStack.getItemMeta().getPersistentDataContainer();
         final boolean shouldHaveUnlimitedLifetime = container.has(DESPAWNABLE_KEY)
                 && !Boolean.TRUE.equals(container.get(DESPAWNABLE_KEY, PersistentDataType.BOOLEAN));
@@ -415,6 +421,7 @@ public final class PlayerDeathListener implements Listener {
             Item item =  location.getWorld().dropItemNaturally(location, itemStack);
             if (shouldHaveUnlimitedLifetime) item.setUnlimitedLifetime(true);
             if (shouldBeInvulnerable) item.setInvulnerable(true);
+            if (owner != null) item.setOwner(owner);
         }
     }
 

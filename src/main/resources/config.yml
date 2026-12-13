@@ -84,6 +84,8 @@ heartItem:
 dropHeartsPlayer: false
 # If hearts should be dropped when killed naturally
 dropHeartsNatural: true
+# Only the player who died can pick up hearts dropped on a natural death (HeartSMP)
+naturalDeathDropOwnerOnly: false
 # If a heart should be dropped, when the killer already has the max amount of hearts
 dropHeartsIfMax: true
 # If a player should lose a heart, when dying to hostile mobs or falldamage, lava, etc
