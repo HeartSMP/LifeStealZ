@@ -12,6 +12,7 @@ import com.zetaplugins.lifestealz.util.geysermc.GeyserPlayerFile;
 import com.zetaplugins.lifestealz.storage.PlayerData;
 import com.zetaplugins.lifestealz.storage.Storage;
 import com.zetaplugins.lifestealz.util.WhitelistManager;
+import com.zetaplugins.lifestealz.util.HeartCapManager;
 
 @AutoRegisterListener
 public final class PlayerJoinListener implements Listener {

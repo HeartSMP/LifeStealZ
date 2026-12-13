@@ -46,6 +46,8 @@ startHearts: 10
 # The maximal amount of hearts, a player can have
 # You can also set a per player limit using the lifestealz.maxhearts.[amount] permission or a per item limit in the items.yml file
 maxHearts: 20
+# Players above their limit on join are set to the limit and get the extra hearts as heart items (HeartSMP)
+capHeartsOnJoin: false
 # The amount of hp a player should have after getting revived
 reviveHearts: 1
 # The amount of hearts the killer should gain and the victim should lose
