@@ -73,7 +73,15 @@ public final class PlayerDeathListener implements Listener {
         // HeartSMP: natural deaths only cost a heart with this chance (percent, 0-100)
         if (!isDeathByPlayer && looseHeartsToNature) {
             double chance = plugin.getConfig().getDouble("naturalDeathLossChance", 100.0);
-            if (chance < 100.0 && java.util.concurrent.ThreadLocalRandom.current().nextDouble(100.0) >= chance) return;
+            if (chance < 100.0 && java.util.concurrent.ThreadLocalRandom.current().nextDouble(100.0) >= chance) {
+                // HeartSMP: tell the player, so a kept heart is not reported as a bug
+                if (!restrictedHeartLossByBypass(player) && !restrictedHeartLossByGracePeriod(player)) {
+                    player.sendMessage(com.zetaplugins.lifestealz.util.MessageUtils.getAndFormatMsg(true, "naturalDeathHeartKept",
+                            "&aLucky! &7You kept your heart this time. Natural deaths only take a heart %chance%% of the time.",
+                            new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%chance%", Integer.toString((int) Math.round(chance)))));
+                }
+                return;
+            }
         }
 
         if ((!isDeathByPlayer && looseHeartsToNature) || (isDeathByPlayer && looseHeartsToPlayer)) {
