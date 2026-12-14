@@ -269,9 +269,9 @@ public final class PlayerDeathListener implements Listener {
                 LifeStealZ.setMaxHealth(player, playerData.getMaxHealth());
                 // HeartSMP: explain the natural death loss and where the heart went
                 double lossChance = com.zetaplugins.lifestealz.util.MaxHeartsManager.getNaturalDeathChance(player, plugin.getConfig());
-                if (lossChance < 100.0) {
+                {
                     player.sendMessage(com.zetaplugins.lifestealz.util.MessageUtils.getAndFormatMsg(true, "naturalDeathHeartLost",
-                            "&cYou lost a heart. &7Natural deaths take a heart %chance%% of the time.%rankhint%",
+                            "&cYou lost a heart. &7It dropped where you died and only you can pick it up.%rankhint%",
                             new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%chance%", Integer.toString((int) Math.round(lossChance))),
                             new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%rankhint%", naturalDeathRankHint(player))));
                 }
