@@ -271,7 +271,7 @@ public final class PlayerDeathListener implements Listener {
                 double lossChance = com.zetaplugins.lifestealz.util.MaxHeartsManager.getNaturalDeathChance(player, plugin.getConfig());
                 {
                     player.sendMessage(com.zetaplugins.lifestealz.util.MessageUtils.getAndFormatMsg(true, "naturalDeathHeartLost",
-                            "&cYou lost a heart. &7It dropped where you died and only you can pick it up.%rankhint%",
+                            "&cYou lost a heart. &7It dropped where you died and disappears after 5 minutes.%rankhint%",
                             new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%chance%", Integer.toString((int) Math.round(lossChance))),
                             new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%rankhint%", naturalDeathRankHint(player))));
                 }
