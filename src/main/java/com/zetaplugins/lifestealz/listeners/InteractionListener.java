@@ -174,7 +174,10 @@ public final class InteractionListener implements Listener {
         final double maxHearts = MaxHeartsManager.getMaxHearts(player, plugin.getConfig());
 
         if (newHearts > maxHearts) {
-            player.sendMessage(MessageUtils.getAndFormatMsg(false, "maxHeartLimitReached", "&cYou already reached the limit of %limit% hearts!", new MessageUtils.Replaceable("%limit%", Integer.toString((int) maxHearts / 2))));
+            // HeartSMP: point players below the top rank limit to /ranks
+            String key = MaxHeartsManager.canRankUpForHearts(player, plugin.getConfig()) ? "maxHeartLimitReachedRank" : "maxHeartLimitReached";
+            String def = key.equals("maxHeartLimitReached") ? "&cYou already reached the limit of %limit% hearts!" : "&cYou reached your limit of %limit% hearts. &7Higher ranks can hold more, see &e/ranks&7.";
+            player.sendMessage(MessageUtils.getAndFormatMsg(false, key, def, new MessageUtils.Replaceable("%limit%", Integer.toString((int) maxHearts / 2))));
             return;
         }
 

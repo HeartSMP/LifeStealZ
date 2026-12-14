@@ -72,13 +72,14 @@ public final class PlayerDeathListener implements Listener {
         // Natural death or death by player
         // HeartSMP: natural deaths only cost a heart with this chance (percent, 0-100)
         if (!isDeathByPlayer && looseHeartsToNature) {
-            double chance = plugin.getConfig().getDouble("naturalDeathLossChance", 100.0);
+            double chance = com.zetaplugins.lifestealz.util.MaxHeartsManager.getNaturalDeathChance(player, plugin.getConfig());
             if (chance < 100.0 && java.util.concurrent.ThreadLocalRandom.current().nextDouble(100.0) >= chance) {
                 // HeartSMP: tell the player, so a kept heart is not reported as a bug
                 if (!restrictedHeartLossByBypass(player) && !restrictedHeartLossByGracePeriod(player)) {
                     player.sendMessage(com.zetaplugins.lifestealz.util.MessageUtils.getAndFormatMsg(true, "naturalDeathHeartKept",
-                            "&aLucky! &7You kept your heart this time. Natural deaths only take a heart %chance%% of the time.",
-                            new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%chance%", Integer.toString((int) Math.round(chance)))));
+                            "&aLucky! &7You kept your heart this time. Natural deaths only take a heart %chance%% of the time.%rankhint%",
+                            new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%chance%", Integer.toString((int) Math.round(chance))),
+                            new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%rankhint%", naturalDeathRankHint(player))));
                 }
                 return;
             }
@@ -87,6 +88,12 @@ public final class PlayerDeathListener implements Listener {
         if ((!isDeathByPlayer && looseHeartsToNature) || (isDeathByPlayer && looseHeartsToPlayer)) {
             handleHeartLoss(event, player, killer, playerData, isDeathByPlayer);
         }
+    }
+
+    // HeartSMP: hint that a higher rank loses hearts less often (empty if the player already has the best chance)
+    private String naturalDeathRankHint(Player player) {
+        if (!com.zetaplugins.lifestealz.util.MaxHeartsManager.canRankUpForNaturalDeath(player, plugin.getConfig())) return "";
+        return plugin.getLanguageManager().getString("naturalDeathRankHint", " &7Higher ranks lose hearts less often, see &e/ranks&7.");
     }
 
     private void handleHeartLoss(PlayerDeathEvent event, Player player, Player killer, PlayerData playerData, boolean isDeathByPlayer) {
@@ -194,6 +201,12 @@ public final class PlayerDeathListener implements Listener {
         if (killerPlayerData.getMaxHealth() + healthGain > maxHearts) {
             ZPlayerMaxHeartsReachedEvent maxHeartsEvent =
                     new ZPlayerMaxHeartsReachedEvent(event, killer, maxHearts);
+            // HeartSMP: point players below the top rank limit to /ranks
+            if (com.zetaplugins.lifestealz.util.MaxHeartsManager.canRankUpForHearts(killer, plugin.getConfig())) {
+                maxHeartsEvent.setMaxHeartsMessage(com.zetaplugins.lifestealz.util.MessageUtils.getAndFormatMsg(false, "maxHeartLimitReachedRank",
+                        "&cYou reached your limit of %limit% hearts. &7Higher ranks can hold more, see &e/ranks&7.",
+                        new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%limit%", String.valueOf((int) (maxHearts / 2)))));
+            }
             maxHeartsEvent.setShouldDropHeartsInstead(plugin.getConfig().getBoolean("dropHeartsIfMax"));
             Bukkit.getPluginManager().callEvent(maxHeartsEvent);
 
@@ -254,6 +267,14 @@ public final class PlayerDeathListener implements Listener {
                 playerData.setMaxHealth(playerData.getMaxHealth() - naturalEvent.getHeartsToLose());
                 plugin.getStorage().save(playerData);
                 LifeStealZ.setMaxHealth(player, playerData.getMaxHealth());
+                // HeartSMP: explain the natural death loss and where the heart went
+                double lossChance = com.zetaplugins.lifestealz.util.MaxHeartsManager.getNaturalDeathChance(player, plugin.getConfig());
+                if (lossChance < 100.0) {
+                    player.sendMessage(com.zetaplugins.lifestealz.util.MessageUtils.getAndFormatMsg(true, "naturalDeathHeartLost",
+                            "&cYou lost a heart. &7Natural deaths take a heart %chance%% of the time.%rankhint%",
+                            new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%chance%", Integer.toString((int) Math.round(lossChance))),
+                            new com.zetaplugins.lifestealz.util.MessageUtils.Replaceable("%rankhint%", naturalDeathRankHint(player))));
+                }
             }
 
             // Handle heart drops

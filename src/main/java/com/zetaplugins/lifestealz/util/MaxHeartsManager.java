@@ -34,4 +34,35 @@ public final class MaxHeartsManager {
 
         return highestFound == -1 ? configMaxHearts : highestFound;
     }
+
+    /**
+     * HeartSMP: natural death heart loss chance in percent. The lowest
+     * lifestealz.naturaldeathchance.<n> permission wins, else the config value.
+     */
+    public static double getNaturalDeathChance(Player player, FileConfiguration config) {
+        double chance = config.getDouble("naturalDeathLossChance", 100.0);
+        for (PermissionAttachmentInfo permInfo : player.getEffectivePermissions()) {
+            if (!permInfo.getValue()) continue;
+            String perm = permInfo.getPermission();
+            if (perm.startsWith("lifestealz.naturaldeathchance.")) {
+                try {
+                    double c = Double.parseDouble(perm.substring("lifestealz.naturaldeathchance.".length()));
+                    if (c < chance) chance = c;
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+        return chance;
+    }
+
+    /** HeartSMP: true when a higher rank would give this player more max hearts. */
+    public static boolean canRankUpForHearts(Player player, FileConfiguration config) {
+        int top = config.getInt("rankHints.maxHearts", 0);
+        return top > 0 && getMaxHearts(player, config) < top * 2;
+    }
+
+    /** HeartSMP: true when a higher rank would give this player a lower natural death chance. */
+    public static boolean canRankUpForNaturalDeath(Player player, FileConfiguration config) {
+        double best = config.getDouble("rankHints.naturalDeathChance", -1);
+        return best >= 0 && getNaturalDeathChance(player, config) > best;
+    }
 }

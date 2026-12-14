@@ -248,3 +248,8 @@ webhook:
   revive: false
   # The URL of the webhook
   url: ""
+
+# HeartSMP: best values any rank gets. Players below them see a /ranks hint in heart messages (0 / -1 = off)
+rankHints:
+  maxHearts: 0
+  naturalDeathChance: -1
