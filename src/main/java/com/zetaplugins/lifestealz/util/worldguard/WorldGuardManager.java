@@ -14,8 +14,15 @@ public final class WorldGuardManager {
 
     private void registerFlags() {
         StateFlag heartLossFlag = new HeartLossFlag();
-        WorldGuard.getInstance().getFlagRegistry().register(heartLossFlag);
-        HEARTLOSS_FLAG = heartLossFlag;
+        try {
+            WorldGuard.getInstance().getFlagRegistry().register(heartLossFlag);
+            HEARTLOSS_FLAG = heartLossFlag;
+        } catch (RuntimeException e) {
+            // HeartSMP: on a plugin reload the registry is locked or already has the flag, reuse it
+            com.sk89q.worldguard.protection.flags.Flag<?> existing = WorldGuard.getInstance().getFlagRegistry().get(heartLossFlag.getName());
+            if (!(existing instanceof StateFlag)) throw e;
+            HEARTLOSS_FLAG = (StateFlag) existing;
+        }
     }
 
     public StateFlag getHeartLossFlag() {
