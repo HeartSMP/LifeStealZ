@@ -45,6 +45,7 @@ public final class PlayerJoinListener implements Listener {
         }
 
         PlayerData playerData = loadOrCreatePlayerData(player, storage, plugin.getConfig().getInt("startHearts", 10));
+        HeartCapManager.capToLimit(plugin, player, playerData);
         LifeStealZ.setMaxHealth(player, playerData.getMaxHealth());
 
         notifyOpAboutUpdate(player);
